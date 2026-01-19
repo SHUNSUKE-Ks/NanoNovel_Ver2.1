@@ -1,0 +1,379 @@
+/* Story View Styles */
+
+.story-view {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #1e293b;
+}
+
+/* Sub Navigation */
+.story-sub-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background: #334155;
+    border-bottom: 1px solid #475569;
+}
+
+.story-sub-tabs {
+    display: flex;
+    gap: 4px;
+}
+
+.story-sub-tab {
+    padding: 8px 20px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.story-sub-tab:hover {
+    background: #475569;
+    color: #e2e8f0;
+}
+
+.story-sub-tab.active {
+    background: #fbbf24;
+    color: #0f172a;
+}
+
+.story-view-toggle {
+    display: flex;
+    gap: 4px;
+    background: #1e293b;
+    padding: 4px;
+    border-radius: 6px;
+}
+
+.view-toggle-btn {
+    padding: 6px 12px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.view-toggle-btn:hover {
+    background: #334155;
+}
+
+.view-toggle-btn.active {
+    background: #475569;
+    color: #fbbf24;
+}
+
+/* Content Layout */
+.story-content {
+    flex: 1;
+    overflow: hidden;
+}
+
+.story-main-layout {
+    display: flex;
+    height: 100%;
+}
+
+.story-event-layout {
+    height: 100%;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+/* Side Panel */
+.story-side-panel {
+    width: 280px;
+    min-width: 280px;
+    background: #0f172a;
+    border-right: 1px solid #334155;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: width 0.3s, min-width 0.3s;
+}
+
+.story-side-panel.closed {
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.toggle-panel-btn {
+    position: absolute;
+    right: -24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 48px;
+    background: #334155;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    border-radius: 0 6px 6px 0;
+    z-index: 10;
+}
+
+.toggle-panel-btn:hover {
+    background: #475569;
+    color: #fbbf24;
+}
+
+/* Stepper */
+.story-stepper {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.stepper-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fbbf24;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #334155;
+}
+
+.stepper-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.episode-item {
+    background: #1e293b;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.episode-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.2s;
+}
+
+.episode-header:hover {
+    background: #334155;
+}
+
+.episode-toggle {
+    font-size: 10px;
+    color: #64748b;
+}
+
+.episode-title {
+    flex: 1;
+}
+
+.chapters-list {
+    display: flex;
+    flex-direction: column;
+    padding: 0 8px 8px 8px;
+}
+
+.chapter-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.chapter-item:hover {
+    background: #334155;
+    color: #e2e8f0;
+}
+
+.chapter-item.active {
+    background: #475569;
+    color: #fbbf24;
+}
+
+.chapter-marker {
+    font-size: 10px;
+}
+
+.chapter-title {
+    flex: 1;
+}
+
+.chapter-count {
+    font-size: 10px;
+    color: #64748b;
+}
+
+/* Main Area */
+.story-main-area {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.chapter-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #334155;
+}
+
+.no-selection {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #64748b;
+    font-size: 16px;
+}
+
+/* Events Grid */
+.events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.quest-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+/* Event Card */
+.story-event-card {
+    background: #1e293b;
+    border-radius: 8px;
+    border-left: 4px solid #6b7280;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.story-event-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.event-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: #0f172a;
+}
+
+.event-type-badge {
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.event-difficulty {
+    font-size: 12px;
+    color: #fbbf24;
+}
+
+.event-card-body {
+    padding: 12px;
+    flex: 1;
+}
+
+.event-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin: 0 0 8px 0;
+}
+
+.event-description {
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 0;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.event-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px;
+}
+
+.event-tag {
+    font-size: 11px;
+    color: #94a3b8;
+    background: #0f172a;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+.event-reward {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #fbbf24;
+    background: #0f172a;
+    margin: 8px 12px 0 12px;
+    border-radius: 4px;
+}
+
+.event-start-btn {
+    margin: 12px;
+    padding: 10px;
+    border: none;
+    background: #fbbf24;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.event-start-btn:hover:not(:disabled) {
+    background: #f59e0b;
+}
+
+.event-start-btn:disabled {
+    background: #475569;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+/* List View */
+.story-list-view {
+    height: 100%;
+    overflow: auto;
+}

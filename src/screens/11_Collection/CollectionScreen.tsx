@@ -10,6 +10,7 @@ import { NPCDetailView } from '@/parts/collection/specific/NPCDetailView';
 import { EnemyDetailView } from '@/parts/collection/specific/EnemyDetailView';
 import { BackgroundDetailView } from '@/parts/collection/specific/BackgroundDetailView';
 import { BGMPlayerView } from '@/parts/collection/specific/BGMPlayerView';
+import { StoryView } from '@/parts/collection/story/StoryView'; // [NEW] Import Story
 import { StudioScreen } from '@/screens/12_Studio/StudioScreen'; // [NEW] Import Studio
 import characterData from '@/data/collection/characters.json';
 import enemyData from '@/data/collection/enemies.json';
@@ -18,7 +19,16 @@ import backgroundData from '@/data/collection/backgrounds.json';
 import itemData from '@/data/collection/items.json';
 import './CollectionScreen.css';
 
-// Column Definitions
+// Column Definitions - Styled Renderers
+const tagStyle = {
+    display: 'inline-block',
+    padding: '2px 8px',
+    borderRadius: '4px',
+    fontSize: '11px',
+    marginRight: '4px',
+    marginBottom: '2px',
+};
+
 const CHARACTER_COLUMNS: TableColumn[] = [
     { key: 'id', label: 'ID' },
     { key: 'name', label: '名前' },
@@ -27,9 +37,17 @@ const CHARACTER_COLUMNS: TableColumn[] = [
         key: 'defaultTags',
         label: 'タグ',
         render: (tags: string[]) => (
-            <div className="flex gap-1 flex-wrap">
-                {(tags || []).map(tag => (
-                    <span key={tag} className="px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-300 border border-gray-600">
+            <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                {(tags || []).map((tag, i) => (
+                    <span
+                        key={tag}
+                        style={{
+                            ...tagStyle,
+                            backgroundColor: ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444'][i % 5] + '33',
+                            color: ['#60a5fa', '#a78bfa', '#34d399', '#fbbf24', '#f87171'][i % 5],
+                            border: `1px solid ${['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444'][i % 5]}55`
+                        }}
+                    >
                         {tag}
                     </span>
                 ))}
@@ -46,11 +64,12 @@ const ENEMY_COLUMNS: TableColumn[] = [
         key: 'stats',
         label: 'ステータス',
         render: (stats: any, _item: any) => {
-            if (!stats) return <span className="text-xs text-gray-500">-</span>;
+            if (!stats) return <span style={{ fontSize: '11px', color: '#64748b' }}>-</span>;
             return (
-                <span className="text-xs text-gray-400">
-                    HP:{stats?.hp ?? 0} / MP:{stats?.mp ?? 0}
-                </span>
+                <div style={{ display: 'flex', gap: '8px', fontSize: '11px' }}>
+                    <span style={{ color: '#ef4444' }}>HP:{stats?.hp ?? 0}</span>
+                    <span style={{ color: '#3b82f6' }}>MP:{stats?.mp ?? 0}</span>
+                </div>
             );
         }
     }
@@ -59,23 +78,92 @@ const ENEMY_COLUMNS: TableColumn[] = [
 const NPC_COLUMNS: TableColumn[] = [
     { key: 'id', label: 'ID' },
     { key: 'name', label: '名前' },
-    { key: 'role', label: '役割' },
-    { key: 'location', label: '場所' },
+    {
+        key: 'role',
+        label: '役割',
+        render: (role: string) => (
+            <span style={{
+                ...tagStyle,
+                backgroundColor: '#8b5cf633',
+                color: '#a78bfa',
+                border: '1px solid #8b5cf655'
+            }}>
+                {role || '-'}
+            </span>
+        )
+    },
+    {
+        key: 'location',
+        label: '場所',
+        render: (location: string) => (
+            <span style={{
+                ...tagStyle,
+                backgroundColor: '#10b98133',
+                color: '#34d399',
+                border: '1px solid #10b98155'
+            }}>
+                📍 {location || '-'}
+            </span>
+        )
+    },
     { key: 'dict', label: '説明' }
 ];
 
 const PLACE_COLUMNS: TableColumn[] = [
     { key: 'id', label: 'ID' },
     { key: 'name', label: '地名' },
-    { key: 'region', label: '地域' },
+    {
+        key: 'region',
+        label: '地域',
+        render: (region: string) => (
+            <span style={{
+                ...tagStyle,
+                backgroundColor: '#f59e0b33',
+                color: '#fbbf24',
+                border: '1px solid #f59e0b55'
+            }}>
+                {region || '-'}
+            </span>
+        )
+    },
     { key: 'description', label: '説明' }
 ];
 
 const ITEM_COLUMNS: TableColumn[] = [
     { key: 'id', label: 'ID' },
     { key: 'name', label: '名前' },
-    { key: 'category', label: 'カテゴリ' },
-    { key: 'price', label: '価格' },
+    {
+        key: 'category',
+        label: 'カテゴリ',
+        render: (category: string) => {
+            const colors: Record<string, { bg: string; text: string }> = {
+                '回復': { bg: '#10b98133', text: '#34d399' },
+                '素材': { bg: '#f59e0b33', text: '#fbbf24' },
+                '装備': { bg: '#3b82f633', text: '#60a5fa' },
+                '重要': { bg: '#ef444433', text: '#f87171' },
+            };
+            const c = colors[category] || { bg: '#64748b33', text: '#94a3b8' };
+            return (
+                <span style={{
+                    ...tagStyle,
+                    backgroundColor: c.bg,
+                    color: c.text,
+                    border: `1px solid ${c.text}55`
+                }}>
+                    {category || '-'}
+                </span>
+            );
+        }
+    },
+    {
+        key: 'price',
+        label: '価格',
+        render: (price: number) => (
+            <span style={{ color: '#fbbf24', fontWeight: 500 }}>
+                💰 {price?.toLocaleString() || 0}
+            </span>
+        )
+    },
     { key: 'description', label: '説明' }
 ];
 
@@ -232,17 +320,22 @@ export function CollectionScreen() {
                                     })()
                                 )}
                             </div>
-                        ) : (
-                            <div>
-                                <p>このセクションはまだ実装されていません。</p>
+                        ) : primaryTab !== 'sound' ? (
+                            <div className="p-8 text-center text-gray-500">
+                                <p>準備中...</p>
                             </div>
-                        )}
+                        ) : null}
                     </>
                 )}
 
                 {/* Render Sound/BGM Screen */}
                 {primaryTab === 'sound' && (
                     <BGMPlayerView />
+                )}
+
+                {/* Render Story Screen */}
+                {primaryTab === 'story' && (
+                    <StoryView />
                 )}
             </main>
         </div>
