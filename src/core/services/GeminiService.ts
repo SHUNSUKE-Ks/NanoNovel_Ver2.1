@@ -4,6 +4,11 @@ import { GoogleGenAI, Type } from "@google/genai";
 // Use Vite's env variable convention
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
 
+// Model version management - configurable via .env
+// Options: gemini-2.5-flash, gemini-3-flash, gemini-2.5-flash-lite
+const DEFAULT_MODEL = 'gemini-2.5-flash'; // Updated to available model
+const GEMINI_MODEL = import.meta.env.VITE_GEMINI_MODEL || DEFAULT_MODEL;
+
 // --- Types ported from SampleApp ---
 export interface OrderList {
     ORDER_INFO: {
@@ -123,7 +128,7 @@ export const GeminiService = {
 
         const ai = new GoogleGenAI({ apiKey: API_KEY });
 
-        const response = await generateContentWithRetry(ai, 'gemini-2.0-flash', {
+        const response = await generateContentWithRetry(ai, GEMINI_MODEL, {
             contents: [
                 {
                     role: 'user',
@@ -211,7 +216,7 @@ export const GeminiService = {
             });
         }
 
-        const response = await generateContentWithRetry(ai, 'gemini-2.0-flash', {
+        const response = await generateContentWithRetry(ai, GEMINI_MODEL, {
             contents: [
                 { role: 'user', parts }
             ],

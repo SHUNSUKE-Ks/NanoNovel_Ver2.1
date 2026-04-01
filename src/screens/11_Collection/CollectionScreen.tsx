@@ -16,7 +16,17 @@ import characterData from '@/data/collection/characters.json';
 import enemyData from '@/data/collection/enemies.json';
 import npcData from '@/data/collection/npcs.json';
 import backgroundData from '@/data/collection/backgrounds.json';
+import bgmData from '@/data/collection/bgm.json';
+import seData from '@/data/collection/se.json';
+import eventData from '@/data/collection/events.json';
+import galleryData from '@/data/collection/gallery.json';
 import itemData from '@/data/collection/items.json';
+// Settings Views
+import { SoundSettingsView } from '@/parts/collection/settings/SoundSettingsView';
+import { ScreenSettingsView } from '@/parts/collection/settings/ScreenSettingsView';
+import { KeyConfigView } from '@/parts/collection/settings/KeyConfigView';
+// Report Views
+import { ReportView } from '@/parts/collection/report/ReportView';
 import './CollectionScreen.css';
 
 // Column Definitions - Styled Renderers
@@ -28,6 +38,108 @@ const tagStyle = {
     marginRight: '4px',
     marginBottom: '2px',
 };
+
+const SOUND_COLUMNS: TableColumn[] = [
+    { key: 'id', label: 'ID' },
+    {
+        key: 'type',
+        label: 'Type',
+        render: (type: string) => (
+            <span style={{
+                ...tagStyle,
+                backgroundColor: type === 'BGM' ? '#3b82f633' : '#f59e0b33',
+                color: type === 'BGM' ? '#60a5fa' : '#fbbf24',
+                border: `1px solid ${type === 'BGM' ? '#3b82f655' : '#f59e0b55'}`
+            }}>
+                {type || 'SE'}
+            </span>
+        )
+    },
+    { key: 'title', label: 'タイトル' },
+    { key: 'artist', label: 'アーティスト' },
+    { key: 'filename', label: 'ファイル名' },
+    {
+        key: 'tags',
+        label: 'タグ',
+        render: (tags: string[]) => (
+            <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                {(tags || []).map((tag, i) => (
+                    <span
+                        key={tag}
+                        style={{
+                            ...tagStyle,
+                            backgroundColor: '#ffffff11',
+                            color: '#94a3b8',
+                            border: '1px solid #ffffff22'
+                        }}
+                    >
+                        {tag}
+                    </span>
+                ))}
+            </div>
+        )
+    },
+    { key: 'description', label: '説明' }
+];
+
+const EVENT_COLUMNS: TableColumn[] = [
+    { key: 'id', label: 'ID' },
+    { key: 'title', label: 'タイトル' },
+    {
+        key: 'type',
+        label: '種別',
+        render: (type: string) => {
+            const style = {
+                ...tagStyle,
+                backgroundColor: type === 'main' ? '#ef444433' : type === 'quest' ? '#f59e0b33' : '#3b82f633',
+                color: type === 'main' ? '#f87171' : type === 'quest' ? '#fbbf24' : '#60a5fa',
+                border: `1px solid ${type === 'main' ? '#ef444455' : type === 'quest' ? '#f59e0b55' : '#3b82f655'}`
+            };
+            return <span style={style}>{type || '-'}</span>;
+        }
+    },
+    { key: 'chapter', label: '章/時期' },
+    { key: 'location', label: '場所' },
+    { key: 'description', label: '概要' }
+];
+
+const CG_COLUMNS: TableColumn[] = [
+    { key: 'id', label: 'ID' },
+    { key: 'title', label: 'タイトル' },
+    {
+        key: 'category',
+        label: 'カテゴリ',
+        render: (cat: string) => (
+            <span style={{
+                ...tagStyle,
+                backgroundColor: cat === 'cg' ? '#f472b633' : '#60a5fa33',
+                color: cat === 'cg' ? '#fbcfe8' : '#bfdbfe',
+                border: `1px solid ${cat === 'cg' ? '#f472b655' : '#60a5fa55'}`
+            }}>
+                {cat}
+            </span>
+        )
+    },
+    {
+        key: 'tags',
+        label: 'タグ',
+        render: (tags: string[]) => (
+            <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                {(tags || []).map((tag) => (
+                    <span key={tag} style={{
+                        ...tagStyle,
+                        backgroundColor: '#ffffff11',
+                        color: '#94a3b8',
+                        border: '1px solid #ffffff22'
+                    }}>
+                        {tag}
+                    </span>
+                ))}
+            </div>
+        )
+    },
+    { key: 'description', label: '説明' }
+];
 
 const CHARACTER_COLUMNS: TableColumn[] = [
     { key: 'id', label: 'ID' },
@@ -168,19 +280,24 @@ const ITEM_COLUMNS: TableColumn[] = [
 ];
 
 // Tab Types
-type PrimaryTab = 'item' | 'equipment' | 'skill' | 'ability' | 'story' | 'library' | 'sound' | 'keymap' | 'studio';
-type SecondaryTab = 'place' | 'character' | 'npc' | 'enemy' | 'item_dict' | 'event' | 'cg';
+type PrimaryTab = 'item' | 'equipment' | 'skill' | 'ability' | 'story' | 'library' | 'sound' | 'keymap' | 'studio' | 'settings' | 'report';
+type SecondaryTab = 'place' | 'character' | 'npc' | 'enemy' | 'item_dict' | 'event' | 'cg' | 'sound_db';
+type SettingsTab = 'sound_settings' | 'screen_settings' | 'key_settings';
 
 export function CollectionScreen() {
     const setScreen = useGameStore((state) => state.setScreen);
     const [primaryTab, setPrimaryTab] = useState<PrimaryTab>('library');
     const [secondaryTab, setSecondaryTab] = useState<SecondaryTab>('character');
+    const [settingsTab, setSettingsTab] = useState<SettingsTab>('sound_settings');
     const { viewMode, setViewMode } = useViewMode('list');
 
     // Auto-switch to 'custom' view for Character tab
     useEffect(() => {
         if (secondaryTab === 'character') {
             setViewMode('custom');
+        } else if (secondaryTab === 'sound_db') {
+            // Optional: Default to list for Sound DB, or custom if preferred. 
+            // Leaving as current user preference or default 'list'.
         } else {
             if (viewMode === 'custom') setViewMode('list');
         }
@@ -195,6 +312,11 @@ export function CollectionScreen() {
                 case 'npc': return npcData.npcs || [];
                 case 'place': return backgroundData.locations || [];
                 case 'item_dict': return itemData.items || [];
+                case 'sound_db':
+                    // Merge BGM and SE data with 'type'
+                    const bgmList = (bgmData.bgm || []).map((item: any) => ({ ...item, type: 'BGM' }));
+                    const seList = (seData.se || []).map((item: any) => ({ ...item, type: 'SE' }));
+                    return [...bgmList, ...seList];
                 default: return [];
             }
         }
@@ -208,6 +330,7 @@ export function CollectionScreen() {
             case 'npc': return NPC_COLUMNS;
             case 'place': return PLACE_COLUMNS;
             case 'item_dict': return ITEM_COLUMNS;
+            case 'sound_db': return SOUND_COLUMNS;
             default: return [];
         }
     };
@@ -224,7 +347,15 @@ export function CollectionScreen() {
         { id: 'library', label: 'ライブラリー' },
         { id: 'sound', label: '音' },
         { id: 'keymap', label: 'キーマップ' },
-        { id: 'studio', label: '工房' }, // [NEW] Studio Tab
+        { id: 'studio', label: '工房' },
+        { id: 'settings', label: '設定' },
+        { id: 'report', label: 'レポート' },
+    ];
+
+    const settingsTabs: { id: SettingsTab; label: string }[] = [
+        { id: 'sound_settings', label: 'サウンド' },
+        { id: 'screen_settings', label: '画面' },
+        { id: 'key_settings', label: 'キー設定' },
     ];
 
     const secondaryTabs: { id: SecondaryTab; label: string }[] = [
@@ -234,7 +365,8 @@ export function CollectionScreen() {
         { id: 'enemy', label: 'エネミー図鑑' },
         { id: 'item_dict', label: 'アイテム図鑑' },
         { id: 'event', label: 'イベントDB' },
-        { id: 'cg', label: 'CG・ギャラリー' }
+        { id: 'cg', label: 'CG・ギャラリー' },
+        { id: 'sound_db', label: 'サウンド図鑑' }
     ];
 
     return (
@@ -267,6 +399,21 @@ export function CollectionScreen() {
                                 key={tab.id}
                                 onClick={() => setSecondaryTab(tab.id)}
                                 className={`nav-item-secondary ${secondaryTab === tab.id ? 'active' : 'inactive'}`}
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                {/* Settings Sub-tabs */}
+                {primaryTab === 'settings' && (
+                    <div className="collection-nav-secondary">
+                        {settingsTabs.map((tab) => (
+                            <button
+                                key={tab.id}
+                                onClick={() => setSettingsTab(tab.id)}
+                                className={`nav-item-secondary ${settingsTab === tab.id ? 'active' : 'inactive'}`}
                             >
                                 {tab.label}
                             </button>
@@ -314,6 +461,8 @@ export function CollectionScreen() {
                                                 return <BackgroundDetailView data={currentData as any[]} />;
                                             case 'item_dict':
                                                 return <TableView data={currentData as any[]} columns={ITEM_COLUMNS} />;
+                                            case 'sound_db':
+                                                return <BGMPlayerView />;
                                             default:
                                                 return <div className="p-4 text-gray-500">このカテゴリの詳細表示は未実装です</div>;
                                         }
@@ -336,6 +485,20 @@ export function CollectionScreen() {
                 {/* Render Story Screen */}
                 {primaryTab === 'story' && (
                     <StoryView />
+                )}
+
+                {/* Render Settings Screen */}
+                {primaryTab === 'settings' && (
+                    <div className="p-4">
+                        {settingsTab === 'sound_settings' && <SoundSettingsView />}
+                        {settingsTab === 'screen_settings' && <ScreenSettingsView />}
+                        {settingsTab === 'key_settings' && <KeyConfigView />}
+                    </div>
+                )}
+
+                {/* Render Report Screen */}
+                {primaryTab === 'report' && (
+                    <ReportView />
                 )}
             </main>
         </div>

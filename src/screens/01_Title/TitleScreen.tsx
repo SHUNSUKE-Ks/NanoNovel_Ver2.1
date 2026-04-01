@@ -11,6 +11,7 @@ import './TitleScreen.css';
 export function TitleScreen() {
     const setScreen = useGameStore((state) => state.setScreen);
     const resetGame = useGameStore((state) => state.resetGame);
+    const setStoryID = useGameStore((state) => state.setStoryID);
 
     const [isLoadModalOpen, setIsLoadModalOpen] = useState(false);
 
@@ -30,6 +31,13 @@ export function TitleScreen() {
             // No save data, just go to novel (shouldn't happen if button is disabled)
             setScreen('NOVEL');
         }
+    };
+
+    // API Battle Test handler
+    const handleApiBattleTest = () => {
+        resetGame();
+        setStoryID('API_TEST_01');
+        setScreen('NOVEL');
     };
 
     return (
@@ -60,12 +68,36 @@ export function TitleScreen() {
                     </button>
                     <button
                         className="btn"
+                        onClick={() => setScreen('HOME')}
+                    >
+                        Home (Standby)
+                    </button>
+                    <button
+                        className="btn"
                         onClick={() => setScreen('COLLECTION')}
                     >
                         Collection
                     </button>
+                    <button
+                        className="btn"
+                        onClick={() => setScreen('MENU')}
+                    >
+                        Menu
+                    </button>
                     <button className="btn">
                         Settings
+                    </button>
+                    <button
+                        className="btn"
+                        onClick={handleApiBattleTest}
+                        style={{
+                            background: 'linear-gradient(135deg, #2d3748, #4a5568)',
+                            border: '1px solid #ffd700',
+                            color: '#ffd700',
+                            marginTop: '0.5rem',
+                        }}
+                    >
+                        🧪 API Battle Test
                     </button>
                 </div>
             </div>

@@ -1,7 +1,7 @@
 
 import React, { useState, useRef } from 'react';
 import { GeminiService, type OrderList, type AnalysisResult } from '@/core/services/GeminiService';
-import sampleOrder from '@/../doc01/新しい設計思想/02_アセット発注書/Assets_OrderList_Ver1.1/character_order.json';
+import sampleOrder from '@/data/samplejson/character_order.json';
 
 // Styles
 const styles = {
@@ -25,7 +25,7 @@ export const StudioScreen: React.FC = () => {
     const [orderJson, setOrderJson] = useState<string>(JSON.stringify(sampleOrder, null, 2));
     const [isAnalyzing, setIsAnalyzing] = useState(false);
     const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
-    const [generatingId, setGeneratingId] = useState<number | null>(null);
+    const [copiedId, setCopiedId] = useState<number | null>(null);
 
     // Refs
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -63,46 +63,36 @@ export const StudioScreen: React.FC = () => {
         }
     };
 
-    const handleGenerateAsset = async (assetId: number) => {
-        if (!analysisResult || !referenceImage) return;
+    // Copy prompt to clipboard
+    const handleCopyPrompt = async (assetId: number) => {
+        if (!analysisResult) return;
 
         const asset = analysisResult.assets.find(a => a.id === assetId);
         if (!asset) return;
 
-        setGeneratingId(assetId);
         try {
-            const imageUrl = await GeminiService.generateAssetImage(asset.prompt, referenceImage);
-
-            // Update result with generated image
-            setAnalysisResult(prev => {
-                if (!prev) return null;
-                return {
-                    ...prev,
-                    assets: prev.assets.map(a =>
-                        a.id === assetId ? { ...a, imageUrl } : a
-                    ) as any // Temporary cast due to type overlap
-                };
-            });
+            await navigator.clipboard.writeText(asset.prompt);
+            setCopiedId(assetId);
+            setTimeout(() => setCopiedId(null), 2000); // Reset after 2s
         } catch (error) {
-            console.error("Generation Failed:", error);
-            alert(`Failed to generate asset ${assetId}`);
-        } finally {
-            setGeneratingId(null);
+            console.error("Copy failed:", error);
+            alert("Failed to copy prompt");
         }
     };
 
-    const handleGenerateAll = async () => {
-        if (!analysisResult || !referenceImage) return;
+    // Copy all prompts
+    const handleCopyAll = async () => {
+        if (!analysisResult) return;
 
-        const assetsToGenerate = analysisResult.assets.filter(a => !a.imageUrl);
+        const allPrompts = analysisResult.assets
+            .map(a => `### ${a.filename}\n${a.prompt}`)
+            .join('\n\n---\n\n');
 
-        for (const asset of assetsToGenerate) {
-            // Scroll to asset (optional)
-            // Call generate single
-            await handleGenerateAsset(asset.id);
-
-            // Small delay to be nice to rate limits
-            await new Promise(resolve => setTimeout(resolve, 2000));
+        try {
+            await navigator.clipboard.writeText(allPrompts);
+            alert('All prompts copied to clipboard!');
+        } catch (error) {
+            console.error("Copy failed:", error);
         }
     };
 
@@ -207,11 +197,10 @@ export const StudioScreen: React.FC = () => {
                             </div>
                             <div className="flex gap-2">
                                 <button
-                                    onClick={handleGenerateAll}
+                                    onClick={handleCopyAll}
                                     className="px-4 py-2 bg-yellow-600 hover:bg-yellow-500 text-slate-950 font-bold rounded shadow-lg flex items-center gap-2"
-                                    disabled={generatingId !== null}
                                 >
-                                    {generatingId !== null ? '生成中...' : '⚡ Generate All'}
+                                    📋 Copy All Prompts
                                 </button>
                                 {analysisResult.tags.map(tag => (
                                     <span key={tag} className="text-xs bg-slate-700 text-yellow-500 px-2 py-1 rounded border border-slate-600 flex items-center">
@@ -249,15 +238,18 @@ export const StudioScreen: React.FC = () => {
                                             {asset.description}
                                         </p>
                                         <button
-                                            className={`w-full py-2 rounded text-xs font-bold transition-all ${generatingId === asset.id
-                                                ? 'bg-slate-700 text-slate-400 cursor-wait'
-                                                : 'bg-yellow-600 hover:bg-yellow-500 text-slate-950 shadow-lg shadow-yellow-900/20'
-                                                }`}
-                                            onClick={() => handleGenerateAsset(asset.id)}
-                                            disabled={generatingId !== null}
+                                            className="w-full py-2 rounded text-xs font-bold transition-all bg-blue-600 hover:bg-blue-500 text-white shadow-lg"
+                                            onClick={() => handleCopyPrompt(asset.id)}
                                         >
-                                            {generatingId === asset.id ? 'Generating...' : (asset.imageUrl ? 'Re-Generate' : 'Generate Asset')}
+                                            {copiedId === asset.id ? '✓ Copied!' : '📋 Copy Prompt'}
                                         </button>
+                                        {/* Show prompt preview */}
+                                        <details className="mt-2">
+                                            <summary className="text-[10px] text-slate-500 cursor-pointer hover:text-slate-300">Show Prompt</summary>
+                                            <p className="text-[10px] text-slate-400 mt-1 p-2 bg-slate-900 rounded max-h-20 overflow-y-auto">
+                                                {asset.prompt}
+                                            </p>
+                                        </details>
                                     </div>
 
                                     {/* Debug Prompt Hint on Hover (Optional) */}

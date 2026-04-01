@@ -21,6 +21,8 @@ export function NovelScreen() {
         logs,
         advance,
         selectChoice,
+        isSceneStart,
+        titleCallText,
     } = useScenario();
 
     // UI State
@@ -28,11 +30,32 @@ export function NovelScreen() {
     const [isLogOpen, setIsLogOpen] = useState(false);
     const [isSaveLoadOpen, setIsSaveLoadOpen] = useState(false);
     const [saveLoadMode, setSaveLoadMode] = useState<'save' | 'load'>('save');
+    const [showTitleCall, setShowTitleCall] = useState(false);
     const autoTimerRef = useRef<number | null>(null);
+    const titleCallTimerRef = useRef<number | null>(null);
+
+    // Title Call Effect - show overlay when SCENE_START with questTitle
+    useEffect(() => {
+        if (isSceneStart && titleCallText) {
+            setShowTitleCall(true);
+
+            // Auto advance after animation (3s animation)
+            titleCallTimerRef.current = window.setTimeout(() => {
+                setShowTitleCall(false);
+                advance();
+            }, 3000);
+        }
+
+        return () => {
+            if (titleCallTimerRef.current) {
+                clearTimeout(titleCallTimerRef.current);
+            }
+        };
+    }, [isSceneStart, titleCallText, advance]);
 
     // Auto-play effect
     useEffect(() => {
-        if (isAuto && currentStory && !hasChoices) {
+        if (isAuto && currentStory && !hasChoices && !isSceneStart) {
             autoTimerRef.current = window.setTimeout(() => {
                 const advanced = advance();
                 if (!advanced) {
@@ -46,7 +69,7 @@ export function NovelScreen() {
                 clearTimeout(autoTimerRef.current);
             }
         };
-    }, [isAuto, currentStory, hasChoices, advance]);
+    }, [isAuto, currentStory, hasChoices, advance, isSceneStart]);
 
     // Stop auto on choices
     useEffect(() => {
@@ -57,18 +80,13 @@ export function NovelScreen() {
 
     // Handle click to advance
     const handleAdvance = () => {
-        if (hasChoices) return;
+        if (hasChoices || showTitleCall) return;
         advance();
     };
 
     // Handle choice selection
     const handleChoice = (nextStoryID: string) => {
         selectChoice(nextStoryID);
-    };
-
-    // Handle back to title
-    const handleBackToTitle = () => {
-        setScreen('TITLE');
     };
 
     // Toggle auto mode
@@ -90,6 +108,18 @@ export function NovelScreen() {
 
     if (!currentStory) {
         return <div className="novel-screen">Loading...</div>;
+    }
+
+    // Don't render normal UI during title call
+    if (showTitleCall && titleCallText) {
+        return (
+            <div className="novel-screen">
+                <div className="title-call-overlay">
+                    <h1 className="title-call-text">{titleCallText}</h1>
+                    <div className="title-call-decoration"></div>
+                </div>
+            </div>
+        );
     }
 
     return (
@@ -118,7 +148,7 @@ export function NovelScreen() {
                     <button className="novel-header-btn" onClick={openLoadModal}>
                         Load
                     </button>
-                    <button className="novel-header-btn" onClick={handleBackToTitle}>
+                    <button className="novel-header-btn" onClick={() => setScreen('MENU')}>
                         Menu
                     </button>
                 </div>
@@ -129,15 +159,15 @@ export function NovelScreen() {
                 {/* Background */}
                 <div className="novel-background">
                     <div className="novel-background-placeholder">
-                        {currentStory.tags.find(t => t.startsWith('bg_')) || '背景画像'}
+                        {currentStory.backgroundImage || '背景画像'}
                     </div>
                 </div>
 
                 {/* Character */}
-                {currentStory.tags.some(t => t.startsWith('chara_')) && (
+                {currentStory.characterImage && (
                     <div className="novel-character">
                         <div className="novel-character-placeholder">
-                            {currentStory.tags.find(t => t.startsWith('chara_')) || 'キャラクター'}
+                            {currentStory.characterImage}
                         </div>
                     </div>
                 )}
@@ -149,8 +179,8 @@ export function NovelScreen() {
                     className="novel-dialog-box"
                     onClick={hasChoices ? undefined : handleAdvance}
                 >
-                    <p className="novel-speaker">{currentStory.speaker}</p>
-                    <p className="novel-text">{currentStory.text}</p>
+                    <p className="novel-speaker">{currentStory.speaker || ''}</p>
+                    <p className="novel-text">{currentStory.text || ''}</p>
 
                     {/* Choices */}
                     {hasChoices && (
@@ -190,3 +220,4 @@ export function NovelScreen() {
         </div>
     );
 }
+

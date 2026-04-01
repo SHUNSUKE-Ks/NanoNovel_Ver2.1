@@ -2,13 +2,13 @@
     "events": [
         {
             "id": "quest_001",
-            "title": "薬草採取",
-            "description": "村の薬師から依頼を受けた。森の入口付近で薬草を集めてきてほしい。",
+            "title": "二人の旅立ちの時",
+            "description": "ギルドで正式にパーティを結成した二人。初任務として平原のスライム討伐に向かう。",
             "type": "quest",
             "location": "FOREST_ENTRANCE",
             "episode": "ep1",
             "chapter": "ep1-ch1",
-            "reward": "ゴールド100、回復薬x2",
+            "reward": "ゴールド500",
             "difficulty": 1,
             "startStoryID": "Q_01_01_01",
             "relatedAssets": {
@@ -22,15 +22,15 @@
         },
         {
             "id": "quest_002",
-            "title": "迷子の子猫",
-            "description": "村の少女が飼っている子猫が逃げ出してしまった。森の中で見つけてあげよう。",
-            "type": "sub",
+            "title": "初任務達成",
+            "description": "スライム退治の任務を終え、ギルドへ報告に向かう。初めての報酬は目前だ。",
+            "type": "quest",
             "location": "FOREST_ENTRANCE",
             "episode": "ep1",
             "chapter": "ep1-ch1",
-            "reward": "猫のお守り",
+            "reward": "装備のメンテナンス",
             "difficulty": 1,
-            "startStoryID": "S_01_01_01",
+            "startStoryID": "Q_02_01_01",
             "relatedAssets": {
                 "background": "loc_forest_entrance",
                 "bgm": "mori01",
